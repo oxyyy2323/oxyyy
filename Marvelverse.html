@@ -1,0 +1,792 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Marvelverse</title>
+<meta name="claude:search" content="A cinematic movie discovery site for Marvel films and series. Browse a hero carousel, trending rails, franchise rows, filterable movie lists, TV shows, characters, an MCU timeline by phase, search, a watchlist and movie detail pages. Dark Netflix and Disney+ style with red accents.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: fixed glass nav over a full-bleed cinematic hero, then horizontal rails and grids, one dark navy-black world with red glow accents. */
+:root{
+  color-scheme:dark;
+  --bg:#06080f; --bg2:#0b1122; --surface:#101728; --surface2:#172139;
+  --line:rgba(255,255,255,.09); --fg:#eef1f8; --muted:#9aa4bd;
+  --red:#e8262c; --red2:#ff4a4f; --gold:#f2b84b;
+  --glow:0 0 26px rgba(232,38,44,.5);
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px;border-radius:4px}
+.wrap{width:100%;max-width:1360px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .35s,box-shadow .35s,backdrop-filter .35s}
+.nav.solid{background:rgba(6,8,15,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;height:68px}
+.logo{font-family:var(--display);font-weight:900;font-size:1.9rem;letter-spacing:.06em;text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:var(--glow)}
+.logo b{color:var(--red2);font-weight:900}
+.links{display:flex;gap:4px;margin-left:12px}
+.links a{position:relative;text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:8px;font-weight:500;font-size:.92rem;white-space:nowrap;transition:color .2s}
+.links a:hover{color:var(--fg)}
+.links a.on{color:var(--fg)}
+.links a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--red);box-shadow:var(--glow);border-radius:2px}
+.cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--red);color:#fff;font-size:.7rem;font-weight:600;vertical-align:1px}
+.cnt[hidden]{display:none}
+.nav-r{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .2s,box-shadow .2s}
+.ib:hover{background:rgba(232,38,44,.25);box-shadow:var(--glow)}
+.ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.burger{display:none}
+.pmenu{position:absolute;right:0;top:50px;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pmenu p{margin:0 0 10px;color:var(--muted);font-size:.85rem}
+.pmenu strong{display:block;color:var(--fg);font-size:1rem;margin-bottom:2px}
+@media(max-width:960px){
+  .burger{display:grid}
+  .links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;margin:0;padding:10px max(16px,env(safe-area-inset-left,0px));background:rgba(6,8,15,.96);border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .links a{padding:12px 8px}
+  .links a.on::after{left:8px;right:auto;width:28px}
+  .nav.menu{background:rgba(6,8,15,.96)}
+}
+
+/* hero: ground is gradients only, so it runs up behind the nav and status bar */
+.hero{position:relative;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 68px);overflow:hidden;background:var(--bg)}
+.stage{display:grid}
+.slide{grid-area:1/1;position:relative;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s;min-width:0}
+.slide.on{opacity:1;visibility:visible}
+.slide-bg{position:absolute;inset:0;background:
+  radial-gradient(60% 80% at 78% 28%,hsl(var(--h) 85% 48%/.55),transparent 62%),
+  radial-gradient(50% 70% at 12% 100%,hsl(calc(var(--h) + 45) 70% 32%/.5),transparent 60%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 34px),
+  linear-gradient(135deg,#0b1226,#05070d)}
+.slide.on .slide-bg{animation:drift 9s ease-out both}
+@keyframes drift{from{transform:scale(1.09)}to{transform:scale(1)}}
+.slide-fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,15,.92) 0%,rgba(6,8,15,.55) 45%,rgba(6,8,15,.1) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 38%)}
+.ghost{position:absolute;right:-2%;top:50%;transform:translateY(-52%);font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(7rem,20vw,19rem);line-height:.82;color:transparent;-webkit-text-stroke:2px hsl(var(--h) 80% 60%/.32);text-align:right;max-width:70%;overflow:hidden;pointer-events:none;user-select:none}
+.slide-in{position:relative;padding-block:72px 120px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.kicker{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red2);font-weight:600;margin:0}
+.slide h1{font-size:clamp(3.2rem,9vw,7.4rem);font-weight:900;max-width:14ch;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:.92rem}
+.meta .rt{color:var(--gold);font-weight:600}
+.pill{padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);font-size:.78rem;color:var(--fg)}
+.lede{max-width:56ch;margin:0;color:#cfd5e6;font-size:1.05rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:600;font-size:.95rem;transition:transform .2s,box-shadow .2s,background .2s;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.btn.red{background:linear-gradient(180deg,var(--red2),var(--red));border-color:transparent;box-shadow:var(--glow);color:#fff}
+.btn.red:hover{box-shadow:0 0 38px rgba(232,38,44,.75);background:linear-gradient(180deg,#ff5d61,var(--red))}
+.btn.on{border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.hctl{position:absolute;left:0;right:0;bottom:36px;z-index:3;display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:4px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.25);transition:background .3s,width .3s}
+.dots button.on{background:var(--red2);width:52px;box-shadow:var(--glow)}
+.hctl .ib{margin-left:auto}
+.hctl .ib+.ib{margin-left:0}
+
+/* sections */
+section.view{padding-bottom:70px}
+.sec{padding-top:44px}
+.sec-h{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}
+.sec-h h2{font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:800;display:flex;align-items:center;gap:12px}
+.sec-h h2::before{content:"";width:5px;height:1em;background:var(--red);box-shadow:var(--glow);border-radius:2px}
+.sec-h .more{margin-left:auto;color:var(--muted);font-size:.85rem;text-decoration:none;white-space:nowrap}
+.sec-h .more:hover{color:var(--red2)}
+.arrows{display:flex;gap:6px}
+.arrows .ib{width:34px;height:34px}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 22px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:var(--surface2) transparent;min-width:0}
+.rail>.card{flex:0 0 clamp(150px,42vw,196px);scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px}
+.page-h{padding-top:110px;padding-bottom:6px}
+.page-h h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900}
+.page-h p{color:var(--muted);max-width:60ch;margin:10px 0 0}
+.page-h h1 em{font-style:normal;color:var(--red2)}
+
+/* card + poster art */
+.card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid var(--line);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;background:var(--surface)}
+.card:hover .poster,.card:focus-within .poster{transform:scale(1.05) translateY(-4px);border-color:var(--red2);box-shadow:var(--glow),0 18px 40px rgba(0,0,0,.6)}
+.art{position:absolute;inset:0;container-type:inline-size;background:
+  radial-gradient(90% 60% at 80% 0%,hsl(var(--h) 90% 55%/.5),transparent 60%),
+  repeating-linear-gradient(120deg,rgba(255,255,255,.05) 0 1px,transparent 1px 22px),
+  linear-gradient(165deg,hsl(var(--h) 65% 26%),hsl(calc(var(--h) + 30) 70% 8%));
+  display:flex;flex-direction:column;justify-content:flex-end;padding:9cqw;gap:3cqw}
+.art .t1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:17cqw;line-height:.88;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.55);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.art.long .t1{font-size:12cqw}
+.art .t2{font-family:var(--display);font-weight:600;text-transform:uppercase;font-size:8.5cqw;letter-spacing:.06em;color:hsl(var(--h) 90% 78%);line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.art .yr{font-size:6.5cqw;letter-spacing:.2em;color:rgba(255,255,255,.7);font-weight:600;margin-top:2cqw}
+.badge{position:absolute;left:8px;top:8px;z-index:2;background:var(--red);color:#fff;font-size:.66rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;box-shadow:var(--glow)}
+.wl{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(6,8,15,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s}
+.wl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.wl:hover{transform:scale(1.1);background:rgba(232,38,44,.5)}
+.wl.on{background:var(--red);border-color:transparent}
+.wl.on svg{fill:#fff}
+.cinfo h3{font-size:1.15rem;font-weight:800;letter-spacing:.02em;text-transform:none;font-family:var(--body);line-height:1.25}
+.cinfo .sub{margin:3px 0 0;color:var(--muted);font-size:.82rem;display:flex;gap:8px;flex-wrap:wrap}
+.cinfo .sub .rt{color:var(--gold);font-weight:600}
+.vb{margin-top:8px;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:.82rem;font-weight:600;transition:background .2s,border-color .2s}
+.vb:hover{background:rgba(232,38,44,.25);border-color:var(--red2)}
+
+/* chips + toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 320px;min-width:0}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.85rem;font-weight:500;color:var(--muted);transition:all .2s}
+.chip:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+.chip.on{background:var(--red);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+select{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:.88rem}
+.count{color:var(--muted);font-size:.85rem}
+
+/* characters */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.char{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform .25s,border-color .25s,box-shadow .25s;min-width:0}
+.char:hover{transform:translateY(-4px);border-color:var(--red2);box-shadow:var(--glow)}
+.mono{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:1.7rem;letter-spacing:.04em;background:radial-gradient(circle at 30% 25%,hsl(var(--h) 85% 55%),hsl(var(--h) 70% 22%));box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 24px hsl(var(--h) 85% 45%/.45)}
+.char h3{font-size:1.5rem;font-weight:800}
+.char .act{color:var(--gold);font-weight:600;font-size:.88rem;margin:0}
+.char .first{color:var(--muted);font-size:.8rem;margin:0}
+.char p.bio{margin:0;color:#cbd2e4;font-size:.9rem}
+.char .vb{margin-top:auto}
+
+/* timeline */
+.phases{display:flex;flex-direction:column;gap:44px;margin-top:34px}
+.phase{position:relative;padding-left:26px;border-left:2px solid var(--line)}
+.phase::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:var(--glow)}
+.phase h2{font-size:2rem;font-weight:800}
+.phase .span{color:var(--muted);margin:6px 0 16px;font-size:.9rem}
+.phase .saga{color:var(--red2);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tli{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);transition:border-color .2s,transform .2s;min-width:0}
+.tli:hover{border-color:var(--red2);transform:translateX(4px)}
+.tli .mini{flex:0 0 44px;width:44px;aspect-ratio:2/3;border-radius:6px;position:relative;overflow:hidden}
+.tli .mini .art{padding:0}
+.tli b{display:block;font-size:.92rem;line-height:1.25}
+.tli span{color:var(--muted);font-size:.78rem}
+
+/* empty */
+.empty{border:1px dashed rgba(255,255,255,.18);border-radius:16px;padding:48px 20px;text-align:center;color:var(--muted);margin-top:26px}
+.empty h2{color:var(--fg);font-size:2rem;margin-bottom:8px}
+.empty .btn{margin-top:16px}
+
+/* modals */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.modal[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(2,3,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s both}
+.sheet{position:relative;width:100%;max-width:1020px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:rise .35s cubic-bezier(.2,.8,.2,1) both;min-width:0}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.x{position:absolute;right:14px;top:14px;z-index:5}
+.dback{position:relative;height:280px;background:
+  radial-gradient(60% 90% at 75% 20%,hsl(var(--h) 85% 50%/.6),transparent 62%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 34px),
+  linear-gradient(135deg,hsl(var(--h) 55% 18%),#05070d);overflow:hidden}
+.dback::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg2),transparent 70%)}
+.dback .ghost{font-size:clamp(5rem,16vw,11rem);top:46%;max-width:90%}
+.dbody{position:relative;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 28px 30px;margin-top:-150px;z-index:2}
+.dposter{aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.6);position:relative}
+.dinfo{padding-top:150px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dinfo h2{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:900}
+.dfull{grid-column:1/-1;display:flex;flex-direction:column;gap:22px;min-width:0}
+.story{margin:0;color:#cfd5e6;max-width:70ch;font-size:1rem}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.dl div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.dl dt{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.dl dd{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.cast{display:flex;flex-wrap:wrap;gap:8px}
+.cast span{padding:6px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:.85rem}
+.dfull h3{font-size:1.4rem;font-weight:800;margin-bottom:10px}
+.tsheet{max-width:820px;margin-top:6vh}
+.screen{position:relative;aspect-ratio:16/9;background:
+  radial-gradient(70% 90% at 50% 40%,hsl(var(--h) 85% 45%/.55),transparent 65%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 30px),
+  linear-gradient(135deg,#0d1428,#04060b);display:grid;place-items:center;text-align:center;padding:20px}
+.play{width:88px;height:88px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 50px rgba(232,38,44,.8);margin:0 auto 14px}
+.play svg{width:34px;height:34px;fill:#fff;margin-left:4px}
+.screen h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:900}
+.tfoot{padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tfoot p{margin:0;color:var(--muted);font-size:.9rem}
+@media(max-width:720px){
+  .dbody{grid-template-columns:1fr;margin-top:-120px;padding:0 18px 24px}
+  .dposter{width:150px}
+  .dinfo{padding-top:0}
+  .dback{height:230px}
+}
+
+/* search */
+.search{position:fixed;inset:0;z-index:90;background:rgba(3,5,11,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);animation:fade .2s both}
+.search[hidden]{display:none}
+.sbox{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--red);padding:10px 0}
+.sbox input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-family:var(--display);font-size:clamp(1.8rem,5vw,3rem);font-weight:800;text-transform:uppercase;outline:none}
+.sbox input::placeholder{color:rgba(255,255,255,.3)}
+.res{margin-top:22px;display:flex;flex-direction:column;gap:6px}
+.res h3{font-size:1rem;letter-spacing:.2em;color:var(--muted);margin:14px 0 6px;font-family:var(--body);font-weight:600}
+.row-r{display:flex;gap:14px;align-items:center;text-align:left;padding:10px;border-radius:12px;background:var(--surface);border:1px solid transparent;width:100%;min-width:0;transition:border-color .2s}
+.row-r:hover{border-color:var(--red2)}
+.row-r .mini{flex:0 0 40px;width:40px;aspect-ratio:2/3;position:relative;border-radius:6px;overflow:hidden}
+.row-r .mini .art{padding:0}
+.row-r .mono{width:40px;height:40px;font-size:1.1rem;flex:0 0 40px}
+.row-r b{display:block}
+.row-r span{color:var(--muted);font-size:.82rem}
+.sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+
+footer{border-top:1px solid var(--line);padding-block:34px 44px;color:var(--muted);font-size:.85rem;background:var(--bg2)}
+footer .logo{font-size:1.5rem;margin-bottom:6px;color:var(--fg)}
+footer p{margin:4px 0;max-width:80ch}
+.tag{color:var(--fg);font-weight:500}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#home" aria-label="Marvelverse home"><i></i>MARVEL<b>VERSE</b></a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#movies" data-v="movies">Movies</a>
+      <a href="#tv" data-v="tv">TV Shows</a>
+      <a href="#characters" data-v="characters">Characters</a>
+      <a href="#timeline" data-v="timeline">MCU Timeline</a>
+      <a href="#watchlist" data-v="watchlist">Watchlist<span class="cnt" id="wcnt" hidden>0</span></a>
+    </nav>
+    <div class="nav-r">
+      <button class="ib" id="sbtn" aria-label="Search (press /)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <button class="ib" id="pbtn" aria-label="Profile" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></button>
+      <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="pmenu" id="pmenu" hidden>
+        <strong>Guest viewer</strong>
+        <p>Your watchlist is saved in this browser. Accounts are not part of this demo.</p>
+        <a class="btn red" href="#watchlist" id="pgo">Open watchlist</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="v-home">
+    <div class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured titles">
+      <div class="stage" id="stage"></div>
+      <div class="hctl wrap">
+        <div class="dots" id="dots"></div>
+        <button class="ib" id="hprev" aria-label="Previous featured title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ib" id="hnext" aria-label="Next featured title"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="wrap" id="home-rows"></div>
+  </section>
+
+  <section class="view" id="v-movies" hidden>
+    <div class="wrap">
+      <div class="page-h"><h1>All Marvel <em>Movies</em></h1><p>Every film across the MCU and the wider Marvel screen universe. Pick a franchise to filter the collection.</p></div>
+      <div class="bar"><div class="chips" id="chips"></div>
+        <label class="sr" for="sort">Sort</label>
+        <select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="rate">Top rated</option><option value="az">A to Z</option></select>
+        <span class="count" id="mcount"></span></div>
+      <div class="grid" id="mgrid"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-tv" hidden>
+    <div class="wrap">
+      <div class="page-h"><h1>Marvel <em>TV Shows</em></h1><p>Series from Disney+, Netflix and network television, live action and animated.</p></div>
+      <div class="grid" id="tgrid" style="margin-top:26px"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-characters" hidden>
+    <div class="wrap">
+      <div class="page-h"><h1>Heroes &amp; <em>Villains</em></h1><p>The faces of the universe, with the actor and the screen debut for each.</p></div>
+      <div class="cgrid" id="cgrid" style="margin-top:26px"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-timeline" hidden>
+    <div class="wrap">
+      <div class="page-h"><h1>MCU <em>Timeline</em></h1><p>The Marvel Studios films in release order, grouped by phase and saga.</p></div>
+      <div class="phases" id="phases"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-watchlist" hidden>
+    <div class="wrap">
+      <div class="page-h"><h1>My <em>Watchlist</em></h1><p id="wsub">Titles you have saved to watch next.</p></div>
+      <div class="grid" id="wgrid" style="margin-top:26px"></div>
+      <div class="empty" id="wempty" hidden><h2>Nothing here yet</h2><p>Tap the bookmark on any poster to save it.</p><a class="btn red" href="#movies">Browse movies</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><i></i>MARVEL<b>VERSE</b></div>
+    <p class="tag">Enter the Universe. Discover Every Hero.</p>
+    <p>Marvelverse is an unofficial fan concept. Marvel, its characters and film titles belong to their owners. Posters here are generated artwork, not official key art. Ratings are approximate scores for browsing, not live IMDb data.</p>
+  </div>
+</footer>
+
+<div class="modal" id="detail" hidden>
+  <div class="scrim" data-close="detail"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title" id="dsheet"></div>
+</div>
+
+<div class="modal" id="trailer" hidden style="z-index:95">
+  <div class="scrim" data-close="trailer"></div>
+  <div class="sheet tsheet" role="dialog" aria-modal="true" aria-label="Official trailer" id="tsheet"></div>
+</div>
+
+<div class="search" id="search" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="wrap">
+    <div class="sbox">
+      <svg class="ib" style="border:0;background:none;width:30px;height:30px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <label class="sr" for="q">Search movies, shows and characters</label>
+      <input id="q" type="text" placeholder="Search movies, characters, actors" autocomplete="off">
+      <button class="ib" data-close="search" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="res" id="res"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var MS_P = "Marvel Studios, distributed by Paramount Pictures";
+var MS_D = "Marvel Studios, distributed by Walt Disney Studios Motion Pictures";
+var MS_S = "Columbia Pictures and Marvel Studios, distributed by Sony Pictures Releasing";
+var FOX = "20th Century Fox";
+var SONYC = "Columbia Pictures and Marvel Enterprises";
+
+function M(id,t,y,d,r,g,dir,cast,studio,tags,desc,ph){return {id:id,t:t,y:y,d:d,r:r,g:g,dir:dir,cast:cast,studio:studio,tags:tags,desc:desc,ph:ph||0,kind:"movie"};}
+function TV(id,t,y,d,r,g,dir,cast,studio,tags,desc){return {id:id,t:t,y:y,d:d,r:r,g:g,dir:dir,cast:cast,studio:studio,tags:tags,desc:desc,ph:0,kind:"tv"};}
+
+var ITEMS = [
+M("ironman","Iron Man",2008,126,7.9,"Action · Sci-Fi","Jon Favreau","Robert Downey Jr., Gwyneth Paltrow, Jeff Bridges, Terrence Howard",MS_P,["ironman"],"Weapons magnate Tony Stark is captured abroad and builds a powered suit to escape. Back home he turns that armor into a force for good and has to face a threat inside his own company.",1),
+M("hulk","The Incredible Hulk",2008,112,6.6,"Action · Sci-Fi","Louis Leterrier","Edward Norton, Liv Tyler, Tim Roth, William Hurt",MS_P,[],"Bruce Banner hides from the military while searching for a cure for the gamma rage that turns him into a giant. A soldier hungry for the same power closes in.",1),
+M("ironman2","Iron Man 2",2010,124,6.9,"Action · Sci-Fi","Jon Favreau","Robert Downey Jr., Don Cheadle, Scarlett Johansson, Sam Rockwell, Mickey Rourke",MS_P,["ironman"],"With his identity public, Stark faces government pressure over his tech, a Russian rival with a grudge, and a health crisis tied to the power source keeping him alive.",1),
+M("thor","Thor",2011,115,7.0,"Action · Fantasy","Kenneth Branagh","Chris Hemsworth, Natalie Portman, Tom Hiddleston, Anthony Hopkins",MS_P,["thor"],"Banished from Asgard for reckless pride, the god of thunder lands on Earth without his power. He must prove himself worthy while his brother schemes at home.",1),
+M("firstavenger","Captain America: The First Avenger",2011,124,6.9,"Action · Adventure","Joe Johnston","Chris Evans, Hayley Atwell, Hugo Weaving, Tommy Lee Jones",MS_P,["cap"],"A frail volunteer is transformed into a super-soldier during World War II and takes the fight to a secret army led by a ruthless officer.",1),
+M("avengers","The Avengers",2012,143,8.0,"Action · Sci-Fi","Joss Whedon","Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth, Scarlett Johansson, Jeremy Renner, Tom Hiddleston",MS_D,["avengers"],"When an old enemy threatens Earth with an alien army, a spy chief assembles a team of powerful, clashing heroes who must learn to fight as one.",1),
+M("ironman3","Iron Man 3",2013,130,7.1,"Action · Sci-Fi","Shane Black","Robert Downey Jr., Guy Pearce, Gwyneth Paltrow, Don Cheadle, Ben Kingsley",MS_D,["ironman"],"Haunted by the battle of New York, Stark is hunted by a terrorist known as the Mandarin and has to rebuild himself with little more than his wits.",2),
+M("thor2","Thor: The Dark World",2013,112,6.7,"Action · Fantasy","Alan Taylor","Chris Hemsworth, Natalie Portman, Tom Hiddleston, Christopher Eccleston",MS_D,["thor"],"An ancient race awakens to reclaim a weapon of enormous power, pushing Thor into an uneasy alliance with his brother to save the Nine Realms.",2),
+M("wintersoldier","Captain America: The Winter Soldier",2014,136,7.7,"Action · Thriller","Anthony Russo, Joe Russo","Chris Evans, Scarlett Johansson, Sebastian Stan, Anthony Mackie, Robert Redford",MS_D,["cap"],"Steve Rogers struggles with modern espionage until a lethal assassin from his past surfaces and a conspiracy reaches into the heart of S.H.I.E.L.D.",2),
+M("gotg","Guardians of the Galaxy",2014,121,8.0,"Action · Comedy","James Gunn","Chris Pratt, Zoe Saldaña, Dave Bautista, Vin Diesel, Bradley Cooper",MS_D,["guardians"],"A scavenger and a band of misfits team up to protect a powerful orb from a fanatic who would use it to wipe out entire worlds.",2),
+M("ultron","Avengers: Age of Ultron",2015,141,7.3,"Action · Sci-Fi","Joss Whedon","Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth, Scarlett Johansson, James Spader",MS_D,["avengers"],"A peacekeeping AI turns on its makers and decides humanity is the problem, forcing the team to confront their own fears and fractures.",2),
+M("antman","Ant-Man",2015,117,7.3,"Action · Comedy","Peyton Reed","Paul Rudd, Evangeline Lilly, Michael Douglas, Corey Stoll",MS_D,[],"A charming thief is recruited to wear a suit that shrinks him to insect size and pull off a heist that could stop a dangerous technology from spreading.",2),
+M("civilwar","Captain America: Civil War",2016,147,7.8,"Action · Adventure","Anthony Russo, Joe Russo","Chris Evans, Robert Downey Jr., Scarlett Johansson, Anthony Mackie, Sebastian Stan, Chadwick Boseman, Tom Holland",MS_D,["cap"],"When the world demands oversight of the Avengers, the team splits into opposing camps over freedom, responsibility and old loyalties.",3),
+M("doctorstrange","Doctor Strange",2016,115,7.5,"Action · Fantasy","Scott Derrickson","Benedict Cumberbatch, Chiwetel Ejiofor, Rachel McAdams, Tilda Swinton, Mads Mikkelsen",MS_D,[],"A brilliant surgeon whose hands are ruined in a crash seeks healing in a hidden order of sorcerers and discovers a war fought across dimensions.",3),
+M("gotg2","Guardians of the Galaxy Vol. 2",2017,136,7.6,"Action · Comedy","James Gunn","Chris Pratt, Zoe Saldaña, Dave Bautista, Vin Diesel, Bradley Cooper, Kurt Russell",MS_D,["guardians"],"The Guardians are hunted across space as Peter Quill meets the father he never knew and learns the price of his lineage.",3),
+M("homecoming","Spider-Man: Homecoming",2017,133,7.4,"Action · Adventure","Jon Watts","Tom Holland, Michael Keaton, Robert Downey Jr., Zendaya",MS_S,["spider"],"Peter Parker juggles high school and his eagerness to prove himself while an arms dealer in a winged suit threatens his city.",3),
+M("ragnarok","Thor: Ragnarok",2017,130,7.9,"Action · Comedy","Taika Waititi","Chris Hemsworth, Tom Hiddleston, Cate Blanchett, Tessa Thompson, Mark Ruffalo, Jeff Goldblum",MS_D,["thor"],"Stranded on a junkyard planet and forced into gladiator combat, Thor must escape and race home to stop his sister from destroying Asgard.",3),
+M("blackpanther","Black Panther",2018,134,7.3,"Action · Adventure","Ryan Coogler","Chadwick Boseman, Michael B. Jordan, Lupita Nyong'o, Danai Gurira, Letitia Wright",MS_D,[],"Newly crowned king T'Challa returns to the hidden nation of Wakanda, where a challenger with a personal claim threatens its future and its secrets.",3),
+M("infinitywar","Avengers: Infinity War",2018,149,8.4,"Action · Sci-Fi","Anthony Russo, Joe Russo","Robert Downey Jr., Chris Hemsworth, Mark Ruffalo, Chris Evans, Benedict Cumberbatch, Tom Holland, Josh Brolin",MS_D,["avengers"],"As a cosmic tyrant hunts the Infinity Stones, heroes from across the universe converge in a desperate fight to stop him.",3),
+M("antwasp","Ant-Man and the Wasp",2018,118,7.0,"Action · Comedy","Peyton Reed","Paul Rudd, Evangeline Lilly, Michael Peña, Michelle Pfeiffer",MS_D,[],"Scott Lang is pulled back into the shrinking business as he and Hope van Dyne race to retrieve someone lost deep in the Quantum Realm.",3),
+M("captainmarvel","Captain Marvel",2019,123,6.8,"Action · Sci-Fi","Anna Boden, Ryan Fleck","Brie Larson, Samuel L. Jackson, Ben Mendelsohn, Jude Law",MS_D,[],"A Kree warrior with gaps in her memory crash-lands on Earth in 1995 and uncovers the truth about her past and a war between two alien races.",3),
+M("endgame","Avengers: Endgame",2019,181,8.4,"Action · Sci-Fi","Anthony Russo, Joe Russo","Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth, Scarlett Johansson, Jeremy Renner, Josh Brolin",MS_D,["avengers"],"After a devastating loss, the surviving heroes gather for one last, daring attempt to undo what has been done.",3),
+M("ffh","Spider-Man: Far From Home",2019,129,7.4,"Action · Adventure","Jon Watts","Tom Holland, Jake Gyllenhaal, Zendaya, Samuel L. Jackson",MS_S,["spider"],"On a school trip across Europe, Peter's holiday is interrupted by elemental creatures and a mysterious ally from another world.",3),
+M("blackwidow","Black Widow",2021,134,6.7,"Action · Thriller","Cate Shortland","Scarlett Johansson, Florence Pugh, David Harbour, Rachel Weisz",MS_D,[],"Natasha Romanoff confronts the darker parts of her past and the program that made her, joined by the family she once knew.",4),
+M("shangchi","Shang-Chi and the Legend of the Ten Rings",2021,132,7.4,"Action · Fantasy","Destin Daniel Cretton","Simu Liu, Awkwafina, Tony Leung, Michelle Yeoh",MS_D,[],"A young man who walked away from his father's criminal empire is pulled back into its orbit and must face the legacy he tried to escape.",4),
+M("eternals","Eternals",2021,156,6.3,"Action · Fantasy","Chloé Zhao","Gemma Chan, Richard Madden, Angelina Jolie, Salma Hayek, Kumail Nanjiani",MS_D,[],"Immortal beings who have secretly guarded humanity for thousands of years reunite when an ancient threat returns.",4),
+M("nwh","Spider-Man: No Way Home",2021,148,8.2,"Action · Adventure","Jon Watts","Tom Holland, Zendaya, Benedict Cumberbatch, Willem Dafoe, Alfred Molina, Jamie Foxx",MS_S,["spider"],"With his identity exposed, Peter asks a sorcerer for help, and a spell gone wrong tears open the multiverse and lets dangerous visitors in.",4),
+M("dsmom","Doctor Strange in the Multiverse of Madness",2022,126,6.9,"Action · Fantasy","Sam Raimi","Benedict Cumberbatch, Elizabeth Olsen, Chiwetel Ejiofor, Xochitl Gomez, Benedict Wong",MS_D,[],"Strange protects a teenager who can travel between universes and comes face to face with a threat that sits close to home.",4),
+M("thor4","Thor: Love and Thunder",2022,118,6.2,"Action · Comedy","Taika Waititi","Chris Hemsworth, Natalie Portman, Christian Bale, Tessa Thompson",MS_D,["thor"],"A god-killer stalks the cosmos, and Thor teams up with old friends and his former love, now wielding his hammer, to stop him.",4),
+M("wakanda","Black Panther: Wakanda Forever",2022,161,6.7,"Action · Drama","Ryan Coogler","Letitia Wright, Angela Bassett, Tenoch Huerta, Danai Gurira, Lupita Nyong'o",MS_D,[],"Wakanda mourns its king while powerful outside forces circle, and a hidden undersea nation enters the fray.",4),
+M("quantumania","Ant-Man and the Wasp: Quantumania",2023,125,6.1,"Action · Sci-Fi","Peyton Reed","Paul Rudd, Evangeline Lilly, Jonathan Majors, Michelle Pfeiffer, Kathryn Newton",MS_D,[],"A family is dragged into the Quantum Realm, where a conqueror with a history there is looking for a way back.",5),
+M("gotg3","Guardians of the Galaxy Vol. 3",2023,150,7.9,"Action · Comedy","James Gunn","Chris Pratt, Zoe Saldaña, Dave Bautista, Karen Gillan, Pom Klementieff, Vin Diesel, Bradley Cooper",MS_D,["guardians"],"With Rocket's life on the line, the Guardians set out on a mission into his painful origins.",5),
+M("marvels","The Marvels",2023,105,5.5,"Action · Sci-Fi","Nia DaCosta","Brie Larson, Teyonah Parris, Iman Vellani, Zawe Ashton",MS_D,[],"Three heroes whose powers are linked swap places every time they use them, and have to work together to stop a new threat.",5),
+M("dw","Deadpool & Wolverine",2024,128,7.6,"Action · Comedy","Shawn Levy","Ryan Reynolds, Hugh Jackman, Emma Corrin, Matthew Macfadyen",MS_D,["deadpool"],"Wade Wilson is pulled out of retirement and into a mission across timelines with a reluctant Wolverine to save the world he knows.",5),
+M("capbnw","Captain America: Brave New World",2025,118,5.7,"Action · Thriller","Julius Onah","Anthony Mackie, Harrison Ford, Danny Ramirez, Liv Tyler",MS_D,["cap"],"Sam Wilson steps fully into the role of Captain America as a political crisis puts him at the center of an international conspiracy.",5),
+M("thunderbolts","Thunderbolts*",2025,127,7.4,"Action · Adventure","Jake Schreier","Florence Pugh, Sebastian Stan, David Harbour, Wyatt Russell, Olga Kurylenko, Lewis Pullman",MS_D,[],"A band of antiheroes with troubled histories is drawn into a dangerous trap and forced to work together.",5),
+M("ffirst","The Fantastic Four: First Steps",2025,115,7.1,"Action · Sci-Fi","Matt Shakman","Pedro Pascal, Vanessa Kirby, Joseph Quinn, Ebon Moss-Bachrach",MS_D,["ff"],"In a retro-futuristic world, Marvel's first family faces a cosmic threat that tests their bond and the city they protect.",6),
+
+M("sm2002","Spider-Man",2002,121,7.4,"Action · Adventure","Sam Raimi","Tobey Maguire, Kirsten Dunst, Willem Dafoe, James Franco",SONYC,["spider"],"A bitten teenager gains spider powers and learns that great power brings responsibility while a corporate genius turns into a menace."),
+M("sm2","Spider-Man 2",2004,127,7.5,"Action · Adventure","Sam Raimi","Tobey Maguire, Kirsten Dunst, Alfred Molina, James Franco",SONYC,["spider"],"Peter struggles to balance his double life as a brilliant scientist with tentacles for arms builds a machine that could destroy the city."),
+M("sm3","Spider-Man 3",2007,139,6.2,"Action · Adventure","Sam Raimi","Tobey Maguire, Kirsten Dunst, Topher Grace, Thomas Haden Church",SONYC,["spider"],"A dark new suit amplifies Peter's worst instincts while old grudges and new enemies close in."),
+M("tasm","The Amazing Spider-Man",2012,136,6.9,"Action · Adventure","Marc Webb","Andrew Garfield, Emma Stone, Rhys Ifans, Denis Leary",SONYC,["spider"],"Peter Parker searches for the truth about his parents and faces a scientist whose experiments go terribly wrong."),
+M("tasm2","The Amazing Spider-Man 2",2014,142,6.6,"Action · Adventure","Marc Webb","Andrew Garfield, Emma Stone, Jamie Foxx, Dane DeHaan",SONYC,["spider"],"As a new electrified foe emerges, Peter wrestles with a promise and the secrets of his family's past."),
+M("intosv","Spider-Man: Into the Spider-Verse",2018,117,8.4,"Animation · Action","Bob Persichetti, Peter Ramsey, Rodney Rothman","Shameik Moore, Jake Johnson, Hailee Steinfeld, Mahershala Ali, Liev Schreiber","Sony Pictures Animation",["spider","anim"],"Teenager Miles Morales discovers he is one of several Spider-People from different dimensions drawn into the same city."),
+M("acrosssv","Spider-Man: Across the Spider-Verse",2023,140,8.6,"Animation · Action","Joaquim Dos Santos, Kemp Powers, Justin K. Thompson","Shameik Moore, Hailee Steinfeld, Oscar Isaac, Issa Rae, Jake Johnson","Sony Pictures Animation",["spider","anim"],"Miles swings across the multiverse and meets a huge society of Spider-People, then clashes with them over what it means to be a hero."),
+M("bighero6","Big Hero 6",2014,102,7.8,"Animation · Adventure","Don Hall, Chris Williams","Ryan Potter, Scott Adsit, Jamie Chung, T.J. Miller, Alan Tudyk","Walt Disney Animation Studios",["anim"],"A young robotics prodigy and an inflatable healthcare robot form a team of high-tech heroes to find who is behind a masked villain's attack."),
+
+M("xmen","X-Men",2000,104,7.3,"Action · Sci-Fi","Bryan Singer","Hugh Jackman, Patrick Stewart, Ian McKellen, Famke Janssen, Halle Berry",FOX,["xmen"],"As anti-mutant tension grows, a band of gifted students and a mysterious loner stand against a rival faction led by an old friend."),
+M("x2","X2: X-Men United",2003,134,7.4,"Action · Sci-Fi","Bryan Singer","Hugh Jackman, Patrick Stewart, Ian McKellen, Alan Cumming, Halle Berry",FOX,["xmen"],"After an attack on the president, a military strike on the mutant school forces old enemies to team up."),
+M("x3","X-Men: The Last Stand",2006,104,6.6,"Action · Sci-Fi","Brett Ratner","Hugh Jackman, Patrick Stewart, Ian McKellen, Halle Berry, Famke Janssen",FOX,["xmen"],"A so-called cure for the mutant gene splits the community and unleashes a powerful force from within."),
+M("wolvorigins","X-Men Origins: Wolverine",2009,107,6.4,"Action · Sci-Fi","Gavin Hood","Hugh Jackman, Liev Schreiber, Ryan Reynolds, will.i.am",FOX,["xmen"],"Logan's violent past and his rivalry with his brother unfold as a secret program turns him into a living weapon."),
+M("firstclass","X-Men: First Class",2011,132,7.7,"Action · Sci-Fi","Matthew Vaughn","James McAvoy, Michael Fassbender, Jennifer Lawrence, Kevin Bacon",FOX,["xmen"],"In the 1960s, two young telepaths and magnetic masters form a bond and a team, then drift toward opposite sides."),
+M("wolverine","The Wolverine",2013,126,6.7,"Action · Drama","James Mangold","Hugh Jackman, Tao Okamoto, Rila Fukushima",FOX,["xmen"],"Summoned to Japan, a weary Logan is drawn into a conspiracy that tests his healing and his will to live."),
+M("dofp","X-Men: Days of Future Past",2014,132,7.9,"Action · Sci-Fi","Bryan Singer","Hugh Jackman, James McAvoy, Michael Fassbender, Jennifer Lawrence, Peter Dinklage",FOX,["xmen"],"To prevent a future in which mutants are hunted, Wolverine's mind travels back to the 1970s to change a fateful moment."),
+M("apocalypse","X-Men: Apocalypse",2016,144,6.9,"Action · Sci-Fi","Bryan Singer","James McAvoy, Michael Fassbender, Oscar Isaac, Sophie Turner",FOX,["xmen"],"An ancient, all-powerful mutant awakens and gathers followers to remake the world, forcing young heroes to rise."),
+M("logan","Logan",2017,137,8.1,"Action · Drama","James Mangold","Hugh Jackman, Patrick Stewart, Dafne Keen, Boyd Holbrook",FOX,["xmen"],"In a near future with few mutants left, a worn-out Logan cares for an ailing professor until a young girl changes everything."),
+M("darkphoenix","Dark Phoenix",2019,113,5.7,"Action · Sci-Fi","Simon Kinberg","Sophie Turner, James McAvoy, Michael Fassbender, Jessica Chastain",FOX,["xmen"],"After a cosmic accident, Jean Grey's powers surge out of control and tear the team apart."),
+
+M("deadpool","Deadpool",2016,108,8.0,"Action · Comedy","Tim Miller","Ryan Reynolds, Morena Baccarin, T.J. Miller, Ed Skrein",FOX,["deadpool"],"A wisecracking mercenary hunts the man who gave him accelerated healing and a ruined face, breaking the fourth wall along the way."),
+M("deadpool2","Deadpool 2",2018,119,7.7,"Action · Comedy","David Leitch","Ryan Reynolds, Josh Brolin, Zazie Beetz, Morena Baccarin",FOX,["deadpool"],"Deadpool assembles a team of misfits to protect a young mutant from a time-traveling soldier."),
+
+M("ff2005","Fantastic Four",2005,106,5.7,"Action · Sci-Fi","Tim Story","Ioan Gruffudd, Jessica Alba, Chris Evans, Michael Chiklis, Julian McMahon",FOX,["ff"],"Four people exposed to cosmic radiation gain strange powers and must stop their former benefactor, now a rival."),
+M("ff2","Fantastic Four: Rise of the Silver Surfer",2007,92,5.5,"Action · Sci-Fi","Tim Story","Ioan Gruffudd, Jessica Alba, Chris Evans, Michael Chiklis, Doug Jones",FOX,["ff"],"A gleaming cosmic herald arrives on Earth ahead of a devourer of worlds, and the family must stop him."),
+M("ff2015","Fantastic Four",2015,100,4.3,"Action · Sci-Fi","Josh Trank","Miles Teller, Kate Mara, Michael B. Jordan, Jamie Bell",FOX,["ff"],"Four young outsiders are changed by a trip to another dimension and learn to use their powers as a team."),
+
+TV("wandavision","WandaVision",2021,"1 season",7.9,"Sci-Fi · Mystery","Jac Schaeffer","Elizabeth Olsen, Paul Bettany, Kathryn Hahn, Teyonah Parris","Marvel Studios, Disney+",[],"Wanda and Vision appear to live inside a sitcom that changes decade by decade, but something is off about their perfect suburb."),
+TV("loki","Loki",2021,"2 seasons",8.2,"Sci-Fi · Fantasy","Michael Waldron","Tom Hiddleston, Owen Wilson, Sophia Di Martino","Marvel Studios, Disney+",[],"A captured Loki is recruited by a time-policing bureau and drawn into a conflict over the flow of time itself."),
+TV("whatif","What If...?",2021,"3 seasons",7.4,"Animation · Anthology","A.C. Bradley","Jeffrey Wright, Hayley Atwell, Chadwick Boseman, Josh Brolin","Marvel Studios, Disney+",["anim"],"An animated anthology that rewrites key MCU moments and asks what would happen if they had gone differently."),
+TV("falconws","The Falcon and the Winter Soldier",2021,"1 season",7.2,"Action · Drama","Malcolm Spellman","Anthony Mackie, Sebastian Stan, Daniel Brühl, Emily VanCamp","Marvel Studios, Disney+",[],"Two allies deal with the legacy of Captain America while confronting a group that wants a world without borders."),
+TV("hawkeye","Hawkeye",2021,"1 season",7.5,"Action · Comedy","Jonathan Igla","Jeremy Renner, Hailee Steinfeld, Vera Farmiga","Marvel Studios, Disney+",[],"Clint Barton teams up with an eager young archer to get home for the holidays while old trouble catches up with him."),
+TV("moonknight","Moon Knight",2022,"1 season",7.3,"Action · Fantasy","Jeremy Slater","Oscar Isaac, Ethan Hawke, May Calamawy","Marvel Studios, Disney+",[],"A gift-shop worker with a fractured mind is tied to an Egyptian moon god and drawn into a dangerous conflict."),
+TV("msmarvel","Ms. Marvel",2022,"1 season",6.1,"Action · Coming-of-age","Bisha K. Ali","Iman Vellani, Matt Lintz, Zenobia Shroff","Marvel Studios, Disney+",[],"A teenager in Jersey City who idolizes superheroes gets powers of her own and learns about her family's history."),
+TV("shehulk","She-Hulk: Attorney at Law",2022,"1 season",5.3,"Comedy · Legal","Jessica Gao","Tatiana Maslany, Ginger Gonzaga, Mark Ruffalo","Marvel Studios, Disney+",[],"A lawyer gains Hulk-like powers after a blood transfusion and tries to keep her career and her life on track."),
+TV("agatha","Agatha All Along",2024,"1 season",7.0,"Fantasy · Mystery","Jac Schaeffer","Kathryn Hahn, Aubrey Plaza, Sasheer Zamata","Marvel Television, Disney+",[],"A powerless witch recruits a coven to walk a legendary road of trials in the hope of regaining her magic."),
+TV("xmen97","X-Men '97",2024,"1 season",8.6,"Animation · Action","Beau DeMayo","Ray Chase, Jennifer Hale, Lenore Zann, Alison Sealy-Smith","Marvel Animation, Disney+",["anim"],"Animated continuation of the 1990s series as the team faces a changing world after the loss of their mentor."),
+TV("daredevil","Daredevil",2015,"3 seasons",8.6,"Crime · Action","Drew Goddard","Charlie Cox, Vincent D'Onofrio, Deborah Ann Woll, Elden Henson","Marvel Television, Netflix",[],"A blind lawyer by day fights crime at night in Hell's Kitchen while a powerful crime lord tightens his grip."),
+TV("shield","Agents of S.H.I.E.L.D.",2013,"7 seasons",7.5,"Action · Sci-Fi","Joss Whedon, Jed Whedon, Maurissa Tancharoen","Clark Gregg, Ming-Na Wen, Chloe Bennet, Iain De Caestecker","Marvel Television, ABC",[],"A team of agents handles the strange and dangerous threats that appear in a world that now knows about powered people.")
+];
+
+var CHARS = [
+{n:"Iron Man",a:"Robert Downey Jr.",f:"Iron Man (2008)",b:"Genius inventor Tony Stark builds an armored suit and becomes the public face of the team."},
+{n:"Captain America",a:"Chris Evans",f:"Captain America: The First Avenger (2011)",b:"A soldier from the 1940s whose courage and sense of duty anchor the Avengers."},
+{n:"Thor",a:"Chris Hemsworth",f:"Thor (2011)",b:"The Asgardian god of thunder, who wields storm and lightning in defense of the realms."},
+{n:"Hulk",a:"Mark Ruffalo",f:"The Incredible Hulk (2008)",b:"Scientist Bruce Banner and the enormous green force that lives inside him."},
+{n:"Black Widow",a:"Scarlett Johansson",f:"Iron Man 2 (2010)",b:"A master spy and fighter trying to wipe the red from her ledger."},
+{n:"Hawkeye",a:"Jeremy Renner",f:"Thor (2011)",b:"An expert marksman who proves you don't need powers to hold the line."},
+{n:"Spider-Man",a:"Tom Holland",f:"Captain America: Civil War (2016)",b:"A teenager from Queens who learns responsibility one rooftop at a time."},
+{n:"Black Panther",a:"Chadwick Boseman",f:"Captain America: Civil War (2016)",b:"The king of Wakanda, a warrior and protector with a vibranium-woven suit."},
+{n:"Doctor Strange",a:"Benedict Cumberbatch",f:"Doctor Strange (2016)",b:"A former surgeon who became the Sorcerer Supreme, guarding Earth from mystic threats."},
+{n:"Captain Marvel",a:"Brie Larson",f:"Captain Marvel (2019)",b:"A pilot with cosmic power who ranks among the strongest heroes in the universe."},
+{n:"Star-Lord",a:"Chris Pratt",f:"Guardians of the Galaxy (2014)",b:"A boy from Earth turned outlaw leader of the Guardians, armed with a mixtape."},
+{n:"Gamora",a:"Zoe Saldaña",f:"Guardians of the Galaxy (2014)",b:"A deadly and fiercely independent fighter who defies the tyrant who raised her."},
+{n:"Groot",a:"Vin Diesel (voice)",f:"Guardians of the Galaxy (2014)",b:"A gentle tree-like being with a three-word vocabulary and a big heart."},
+{n:"Rocket",a:"Bradley Cooper (voice)",f:"Guardians of the Galaxy (2014)",b:"A sharp-tongued, engineering-minded raccoon and the team's weapons expert."},
+{n:"Ant-Man",a:"Paul Rudd",f:"Ant-Man (2015)",b:"A thief turned hero who can shrink to the size of an insect or grow giant."},
+{n:"Wolverine",a:"Hugh Jackman",f:"X-Men (2000)",b:"A mutant with a healing factor and metal claws, always at odds with his own temper."},
+{n:"Deadpool",a:"Ryan Reynolds",f:"Deadpool (2016)",b:"A fast-talking mercenary who knows he is in a movie and tells the audience so."},
+{n:"Loki",a:"Tom Hiddleston",f:"Thor (2011)",b:"The god of mischief, Thor's adoptive brother, and the most charming schemer in the cosmos."},
+{n:"Thanos",a:"Josh Brolin",f:"Guardians of the Galaxy (2014)",b:"A cosmic conqueror who believes the universe must be balanced by force."}
+];
+
+var CATS = [
+ {k:"all",n:"All Marvel Movies",chip:"All"},
+ {k:"avengers",n:"Avengers Movies",chip:"Avengers"},
+ {k:"spider",n:"Spider-Man Movies",chip:"Spider-Man"},
+ {k:"ironman",n:"Iron Man Movies",chip:"Iron Man"},
+ {k:"thor",n:"Thor Movies",chip:"Thor"},
+ {k:"cap",n:"Captain America Movies",chip:"Captain America"},
+ {k:"guardians",n:"Guardians of the Galaxy",chip:"Guardians"},
+ {k:"xmen",n:"X-Men Movies",chip:"X-Men"},
+ {k:"deadpool",n:"Deadpool Movies",chip:"Deadpool"},
+ {k:"ff",n:"Fantastic Four Movies",chip:"Fantastic Four"},
+ {k:"anim",n:"Marvel Animation",chip:"Animation"}
+];
+
+var PHASES = [
+ {p:1,n:"Phase One",saga:"The Infinity Saga",span:"2008 to 2012"},
+ {p:2,n:"Phase Two",saga:"The Infinity Saga",span:"2013 to 2015"},
+ {p:3,n:"Phase Three",saga:"The Infinity Saga",span:"2016 to 2019"},
+ {p:4,n:"Phase Four",saga:"The Multiverse Saga",span:"2021 to 2022"},
+ {p:5,n:"Phase Five",saga:"The Multiverse Saga",span:"2023 to 2025"},
+ {p:6,n:"Phase Six",saga:"The Multiverse Saga",span:"Begins 2025"}
+];
+
+var FEATURED = ["endgame","infinitywar","nwh","ironman","blackpanther","doctorstrange","gotg"];
+var TRENDING = ["endgame","infinitywar","civilwar","ironman","ragnarok","blackpanther","doctorstrange","nwh","gotg","wintersoldier"];
+var HOT = {endgame:1,infinitywar:1,nwh:1,blackpanther:1,ragnarok:1};
+var HUES = [352,215,268,28,172,322,44,200,8,245];
+
+var BY = {};
+ITEMS.forEach(function(it,i){ it.h = HUES[(i*3+Math.floor(i/10))%HUES.length]; BY[it.id]=it; });
+CHARS.forEach(function(c,i){ c.h = HUES[(i*7)%HUES.length]; });
+
+var $ = function(s,r){return (r||document).querySelector(s);};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function dur(d){return typeof d==="string"?d:Math.floor(d/60)+"h "+(d%60)+"m";}
+function kindLabel(it){return it.kind==="tv"?"TV Series":(it.tags.indexOf("anim")>-1?"Animated Film":"Feature Film");}
+
+/* watchlist */
+var wl = new Set();
+try{ var saved = JSON.parse(localStorage.getItem("mv-watchlist")||"[]"); saved.forEach(function(i){ if(BY[i]) wl.add(i); }); }catch(e){}
+function saveWl(){ try{ localStorage.setItem("mv-watchlist",JSON.stringify(Array.from(wl))); }catch(e){} }
+function toggleWl(id){ if(wl.has(id)) wl.delete(id); else wl.add(id); saveWl(); syncWl(); if(view==="watchlist") renderWatchlist(); }
+function syncWl(){
+  $$("[data-wl]").forEach(function(b){
+    var on = wl.has(b.dataset.wl);
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+    var l = $(".lbl",b); if(l) l.textContent = on?"In Watchlist":"Add to Watchlist";
+  });
+  var c = $("#wcnt"); c.textContent = wl.size; c.hidden = wl.size===0;
+}
+
+/* art + cards */
+function art(it){
+  var parts = it.t.split(": "); var main = parts[0]; var sub = parts.slice(1).join(": ");
+  if(!sub && /Vol\. |Quantumania/.test(it.t)){ var m = it.t.match(/^(.*?)(Vol\. \d.*)$/); if(m){main=m[1].trim(); sub=m[2];} }
+  var long = main.length>20 ? " long" : "";
+  return '<div class="art'+long+'" style="--h:'+it.h+'"><span class="t1">'+esc(main)+'</span>'+(sub?'<span class="t2">'+esc(sub)+'</span>':'')+'<span class="yr">'+it.y+'</span></div>';
+}
+function wlBtn(id){
+  return '<button class="wl" data-wl="'+id+'" aria-label="Toggle watchlist" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>';
+}
+function card(it,opts){
+  opts = opts||{};
+  var badge = HOT[it.id] && opts.trend ? '<span class="badge">Trending</span>' : "";
+  return '<article class="card"><div class="poster" data-open="'+it.id+'" role="button" tabindex="0" aria-label="View details for '+esc(it.t)+'">'+art(it)+badge+wlBtn(it.id)+'</div>'+
+   '<div class="cinfo"><h3>'+esc(it.t)+'</h3><p class="sub"><span>'+it.y+'</span><span>'+esc(it.g.split(" · ")[0])+'</span><span class="rt">★ '+it.r.toFixed(1)+'</span></p>'+
+   '<button class="vb" data-open="'+it.id+'">View Details</button></div></article>';
+}
+function rail(title,list,more,opts){
+  return '<div class="sec"><div class="sec-h"><h2>'+esc(title)+'</h2>'+(more?'<a class="more" href="'+more+'">See all</a>':'')+
+   '<div class="arrows"><button class="ib" data-scroll="-1" aria-label="Scroll left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" data-scroll="1" aria-label="Scroll right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>'+
+   '<div class="rail" tabindex="0" aria-label="'+esc(title)+'">'+list.map(function(i){return card(i,opts);}).join("")+'</div></div>';
+}
+
+/* hero */
+var heroI = 0, heroT = null, heroPaused = false;
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function buildHero(){
+  $("#stage").innerHTML = FEATURED.map(function(id,i){
+    var it = BY[id], ph = it.ph?("Phase "+it.ph+" · "):"";
+    var main = it.t.split(": ")[0];
+    return '<div class="slide'+(i===0?" on":"")+'" data-i="'+i+'" aria-hidden="'+(i===0?"false":"true")+'" role="group" aria-label="'+(i+1)+' of '+FEATURED.length+'">'+
+     '<div class="slide-bg" style="--h:'+it.h+'"></div><div class="slide-fade"></div>'+
+     '<div class="ghost" style="--h:'+it.h+'" aria-hidden="true">'+esc(main)+'</div>'+
+     '<div class="wrap slide-in"><p class="kicker">Featured · '+ph+kindLabel(it)+'</p><h1>'+esc(it.t)+'</h1>'+
+     '<div class="meta"><span>'+it.y+'</span><span class="rt">★ '+it.r.toFixed(1)+' <small style="color:var(--muted);font-weight:400">rating</small></span><span>'+esc(dur(it.d))+'</span><span class="pill">'+esc(it.g)+'</span><span class="pill">'+kindLabel(it)+'</span></div>'+
+     '<p class="lede">'+esc(it.desc)+'</p>'+
+     '<div class="actions"><button class="btn red" data-trailer="'+id+'"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Watch Trailer</button>'+
+     '<button class="btn" data-open="'+id+'">Explore Movie</button>'+
+     '<button class="btn" data-wl="'+id+'" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add to Watchlist</span></button></div></div></div>';
+  }).join("");
+  $("#dots").innerHTML = FEATURED.map(function(id,i){return '<button data-dot="'+i+'" class="'+(i===0?"on":"")+'" aria-label="Show '+esc(BY[id].t)+'"></button>';}).join("");
+}
+function showSlide(i){
+  heroI = (i+FEATURED.length)%FEATURED.length;
+  $$(".slide").forEach(function(s,k){ s.classList.toggle("on",k===heroI); s.setAttribute("aria-hidden",k===heroI?"false":"true"); });
+  $$("#dots button").forEach(function(d,k){ d.classList.toggle("on",k===heroI); });
+}
+function heroTick(){ if(!heroPaused && !document.hidden && view==="home") showSlide(heroI+1); }
+function startHero(){ if(heroT) clearInterval(heroT); if(!reduce) heroT = setInterval(heroTick,7000); }
+
+/* home */
+function buildHome(){
+  var h = rail("Trending Marvel Movies",TRENDING.map(function(i){return BY[i];}),"#movies",{trend:true});
+  CATS.slice(1).forEach(function(c){
+    var list = ITEMS.filter(function(i){return i.kind==="movie" && i.tags.indexOf(c.k)>-1;}).sort(function(a,b){return a.y-b.y;});
+    h += rail(c.n,list,"#movies/"+c.k);
+  });
+  h += rail("Marvel TV Shows",ITEMS.filter(function(i){return i.kind==="tv";}),"#tv");
+  $("#home-rows").innerHTML = h;
+}
+
+/* movies page */
+var catKey = "all", sortKey = "new";
+function buildChips(){
+  $("#chips").innerHTML = CATS.map(function(c){return '<button class="chip'+(c.k===catKey?" on":"")+'" data-chip="'+c.k+'" aria-pressed="'+(c.k===catKey)+'">'+c.chip+'</button>';}).join("");
+}
+function renderMovies(){
+  buildChips();
+  var list = ITEMS.filter(function(i){return i.kind==="movie" && (catKey==="all"||i.tags.indexOf(catKey)>-1);});
+  list.sort(function(a,b){
+    if(sortKey==="new") return b.y-a.y||b.r-a.r;
+    if(sortKey==="old") return a.y-b.y||b.r-a.r;
+    if(sortKey==="rate") return b.r-a.r;
+    return a.t.localeCompare(b.t);
+  });
+  var cat = CATS.filter(function(c){return c.k===catKey;})[0];
+  $("#mcount").textContent = cat.n+": "+list.length+" titles";
+  $("#mgrid").innerHTML = list.map(function(i){return card(i,{trend:true});}).join("");
+  syncWl();
+}
+function renderTV(){ $("#tgrid").innerHTML = ITEMS.filter(function(i){return i.kind==="tv";}).map(function(i){return card(i);}).join(""); syncWl(); }
+function renderChars(){
+  $("#cgrid").innerHTML = CHARS.map(function(c){
+    var ini = c.n.split(/[\s-]+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
+    return '<article class="char"><div class="mono" style="--h:'+c.h+'" aria-hidden="true">'+esc(ini)+'</div><h3>'+esc(c.n)+'</h3><p class="act">'+esc(c.a)+'</p><p class="first">Debut: '+esc(c.f)+'</p><p class="bio">'+esc(c.b)+'</p><button class="vb" data-find="'+esc(c.a.replace(" (voice)",""))+'">Find their titles</button></article>';
+  }).join("");
+}
+function renderTimeline(){
+  $("#phases").innerHTML = PHASES.map(function(p){
+    var list = ITEMS.filter(function(i){return i.ph===p.p;}).sort(function(a,b){return a.y-b.y;});
+    return '<div class="phase"><div class="saga">'+p.saga+'</div><h2>'+p.n+'</h2><p class="span">'+p.span+' · '+list.length+(list.length===1?" film":" films")+'</p><div class="tl">'+
+      list.map(function(i){return '<button class="tli" data-open="'+i.id+'"><span class="mini">'+art(i)+'</span><span><b>'+esc(i.t)+'</b><span>'+i.y+' · '+esc(dur(i.d))+'</span></span></button>';}).join("")+'</div></div>';
+  }).join("");
+}
+function renderWatchlist(){
+  var list = ITEMS.filter(function(i){return wl.has(i.id);});
+  $("#wgrid").innerHTML = list.map(function(i){return card(i);}).join("");
+  $("#wempty").hidden = list.length>0;
+  $("#wsub").textContent = list.length ? list.length+(list.length===1?" title":" titles")+" saved in this browser." : "Titles you have saved to watch next.";
+  syncWl();
+}
+
+/* router */
+var view = "home";
+var VIEWS = ["home","movies","tv","characters","timeline","watchlist"];
+function route(){
+  var h = (location.hash||"#home").slice(1).split("/");
+  var v = VIEWS.indexOf(h[0])>-1 ? h[0] : "home";
+  if(v==="movies" && h[1] && CATS.some(function(c){return c.k===h[1];})) catKey = h[1];
+  view = v;
+  VIEWS.forEach(function(x){ $("#v-"+x).hidden = x!==v; });
+  $$(".links a").forEach(function(a){ a.classList.toggle("on",a.dataset.v===v); });
+  if(v==="movies") renderMovies();
+  if(v==="tv") renderTV();
+  if(v==="watchlist") renderWatchlist();
+  $("#links").classList.remove("open"); $("#burger").setAttribute("aria-expanded","false");
+  navState(); syncWl();
+  window.scrollTo(0,0);
+}
+function navState(){
+  var n = $("#nav");
+  n.classList.toggle("solid", view!=="home" || window.scrollY>40);
+  n.classList.toggle("menu", $("#links").classList.contains("open"));
+}
+
+/* modals */
+var lastFocus = null;
+function lockScroll(){ var any = !$("#detail").hidden||!$("#trailer").hidden||!$("#search").hidden; document.documentElement.style.overflow = any?"hidden":""; }
+function similar(it){
+  var pool = ITEMS.filter(function(o){return o.id!==it.id && o.kind===it.kind;});
+  var sc = pool.map(function(o){
+    var s = 0; it.tags.forEach(function(t){ if(o.tags.indexOf(t)>-1) s+=3; });
+    if(it.ph && o.ph===it.ph) s+=1; if(o.ph && it.ph) s+=0.5;
+    s += o.r/20; return {o:o,s:s};
+  }).sort(function(a,b){return b.s-a.s;});
+  return sc.slice(0,8).map(function(x){return x.o;});
+}
+function openDetail(id){
+  var it = BY[id]; if(!it) return;
+  lastFocus = document.activeElement;
+  var main = it.t.split(": ")[0];
+  var role = it.kind==="tv" ? "Created by" : "Director";
+  var phase = it.ph ? PHASES.filter(function(p){return p.p===it.ph;})[0].n : "Outside the main MCU timeline";
+  var catNames = it.tags.map(function(t){return CATS.filter(function(c){return c.k===t;})[0].chip;});
+  var sim = similar(it);
+  $("#dsheet").innerHTML =
+   '<button class="ib x" data-close="detail" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+   '<div class="dback" style="--h:'+it.h+'"><div class="ghost" style="--h:'+it.h+'" aria-hidden="true">'+esc(main)+'</div></div>'+
+   '<div class="dbody"><div class="dposter">'+art(it)+'</div><div class="dinfo">'+
+     '<h2 id="d-title">'+esc(it.t)+'</h2>'+
+     '<div class="meta"><span>'+it.y+'</span><span class="rt">★ '+it.r.toFixed(1)+'</span><span>'+esc(dur(it.d))+'</span><span class="pill">'+esc(it.g)+'</span><span class="pill">'+kindLabel(it)+'</span>'+catNames.map(function(c){return '<span class="pill">'+esc(c)+'</span>';}).join("")+'</div>'+
+     '<div class="actions"><button class="btn red" data-trailer="'+it.id+'"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Watch Trailer</button>'+
+     '<button class="btn" data-wl="'+it.id+'" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add to Watchlist</span></button></div>'+
+   '</div>'+
+   '<div class="dfull"><div><h3>Storyline</h3><p class="story">'+esc(it.desc)+'</p></div>'+
+     '<dl class="dl"><div><dt>'+role+'</dt><dd>'+esc(it.dir)+'</dd></div><div><dt>'+(it.kind==="tv"?"First aired":"Released")+'</dt><dd>'+it.y+'</dd></div><div><dt>'+(it.kind==="tv"?"Run":"Duration")+'</dt><dd>'+esc(dur(it.d))+'</dd></div><div><dt>Production</dt><dd>'+esc(it.studio)+'</dd></div><div><dt>Timeline</dt><dd>'+esc(phase)+'</dd></div></dl>'+
+     '<div><h3>Cast</h3><div class="cast">'+it.cast.split(", ").map(function(c){return '<span>'+esc(c)+'</span>';}).join("")+'</div></div>'+
+     '<div><h3>Similar '+(it.kind==="tv"?"Shows":"Movies")+'</h3><div class="rail" tabindex="0" aria-label="Similar titles" style="padding-bottom:8px">'+sim.map(function(s){return card(s);}).join("")+'</div></div>'+
+   '</div></div>';
+  $("#detail").hidden = false; $("#detail").scrollTop = 0; lockScroll(); syncWl();
+  $(".x",$("#dsheet")).focus();
+}
+function openTrailer(id){
+  var it = BY[id]; if(!it) return;
+  if($("#detail").hidden) lastFocus = document.activeElement;
+  var q = encodeURIComponent(it.t+" "+it.y+" official trailer");
+  $("#tsheet").innerHTML =
+   '<button class="ib x" data-close="trailer" aria-label="Close trailer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+   '<div class="screen" style="--h:'+it.h+'"><div><div class="play"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></div><h2>'+esc(it.t)+'</h2></div></div>'+
+   '<div class="tfoot"><p>Video players from other sites cannot load inside this page, so the official trailer opens on YouTube in a new tab.</p>'+
+   '<a class="btn red" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+q+'">Open official trailer</a></div>';
+  $("#trailer").hidden = false; lockScroll(); $(".x",$("#tsheet")).focus();
+}
+function closeM(which){
+  $("#"+which).hidden = true; lockScroll();
+  if(which==="detail"||(which==="search")){ if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(e){}} }
+}
+
+/* search */
+function norm(s){return String(s).toLowerCase();}
+function openSearch(prefill){
+  lastFocus = document.activeElement;
+  $("#search").hidden = false; lockScroll();
+  var q = $("#q"); q.value = prefill||""; renderSearch(); q.focus();
+}
+function renderSearch(){
+  var q = norm($("#q").value.trim()), out = "";
+  if(!q){
+    out = '<h3>Try searching</h3><div class="sug">'+["Avengers","Spider-Man","Thor","X-Men","Chris Evans","Zendaya","Black Panther","Loki"].map(function(s){return '<button class="chip" data-suggest="'+s+'">'+s+'</button>';}).join("")+'</div>';
+    $("#res").innerHTML = out; return;
+  }
+  var mv = ITEMS.filter(function(i){ return norm(i.t).indexOf(q)>-1 || norm(i.cast).indexOf(q)>-1 || norm(i.dir).indexOf(q)>-1 || i.tags.some(function(t){return norm(CATS.filter(function(c){return c.k===t;})[0].chip).indexOf(q)>-1;}); }).slice(0,14);
+  var ch = CHARS.filter(function(c){return norm(c.n).indexOf(q)>-1||norm(c.a).indexOf(q)>-1;}).slice(0,6);
+  if(mv.length){
+    out += '<h3>Movies and shows</h3>'+mv.map(function(i){return '<button class="row-r" data-open="'+i.id+'" data-fromsearch="1"><span class="mini">'+art(i)+'</span><span><b>'+esc(i.t)+'</b><span>'+i.y+' · '+kindLabel(i)+' · ★ '+i.r.toFixed(1)+'</span></span></button>';}).join("");
+  }
+  if(ch.length){
+    out += '<h3>Characters</h3>'+ch.map(function(c){
+      var ini = c.n.split(/[\s-]+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
+      return '<button class="row-r" data-gochars="1"><span class="mono" style="--h:'+c.h+'">'+esc(ini)+'</span><span><b>'+esc(c.n)+'</b><span>'+esc(c.a)+'</span></span></button>';}).join("");
+  }
+  if(!out) out = '<div class="empty"><h2>No matches</h2><p>Nothing found for "'+esc($("#q").value)+'". Try a hero, an actor or a franchise.</p></div>';
+  $("#res").innerHTML = out; syncWl();
+}
+
+/* events */
+document.addEventListener("click",function(e){
+  var t = e.target;
+  var w = t.closest("[data-wl]"); if(w){ e.stopPropagation(); toggleWl(w.dataset.wl); return; }
+  var tr = t.closest("[data-trailer]"); if(tr){ openTrailer(tr.dataset.trailer); return; }
+  var o = t.closest("[data-open]");
+  if(o){ if(o.dataset.fromsearch){ closeM("search"); } openDetail(o.dataset.open); return; }
+  var c = t.closest("[data-close]"); if(c){ closeM(c.dataset.close); return; }
+  var ch = t.closest("[data-chip]"); if(ch){ catKey = ch.dataset.chip; renderMovies(); return; }
+  var dt = t.closest("[data-dot]"); if(dt){ showSlide(+dt.dataset.dot); startHero(); return; }
+  var sc = t.closest("[data-scroll]"); if(sc){ var r = sc.closest(".sec").querySelector(".rail"); r.scrollBy({left:(+sc.dataset.scroll)*r.clientWidth*0.85,behavior:reduce?"auto":"smooth"}); return; }
+  var f = t.closest("[data-find]"); if(f){ openSearch(f.dataset.find); return; }
+  var sg = t.closest("[data-suggest]"); if(sg){ $("#q").value = sg.dataset.suggest; renderSearch(); return; }
+  if(t.closest("[data-gochars]")){ closeM("search"); location.hash = "#characters"; return; }
+});
+document.addEventListener("keydown",function(e){
+  var t = e.target;
+  if((e.key==="Enter"||e.key===" ") && t.classList && t.classList.contains("poster")){ e.preventDefault(); openDetail(t.dataset.open); return; }
+  if(e.key==="Escape"){
+    if(!$("#trailer").hidden) closeM("trailer");
+    else if(!$("#detail").hidden) closeM("detail");
+    else if(!$("#search").hidden) closeM("search");
+    else { $("#pmenu").hidden = true; }
+    return;
+  }
+  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)){ e.preventDefault(); openSearch(""); return; }
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight") && t.classList && t.classList.contains("rail")){
+    e.preventDefault(); t.scrollBy({left:(e.key==="ArrowRight"?1:-1)*t.clientWidth*0.85,behavior:reduce?"auto":"smooth"});
+  }
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight") && $("#detail").hidden && $("#search").hidden && view==="home" && !/INPUT|SELECT|TEXTAREA/.test(t.tagName) && !(t.classList&&t.classList.contains("rail"))){
+    showSlide(heroI+(e.key==="ArrowRight"?1:-1)); startHero();
+  }
+});
+$("#sbtn").addEventListener("click",function(){ openSearch(""); });
+$("#q").addEventListener("input",renderSearch);
+$("#sort").addEventListener("change",function(){ sortKey = this.value; renderMovies(); });
+$("#hprev").addEventListener("click",function(){ showSlide(heroI-1); startHero(); });
+$("#hnext").addEventListener("click",function(){ showSlide(heroI+1); startHero(); });
+$("#hero").addEventListener("mouseenter",function(){ heroPaused = true; });
+$("#hero").addEventListener("mouseleave",function(){ heroPaused = false; });
+$("#hero").addEventListener("focusin",function(){ heroPaused = true; });
+$("#hero").addEventListener("focusout",function(){ heroPaused = false; });
+$("#burger").addEventListener("click",function(){
+  var o = $("#links").classList.toggle("open"); this.setAttribute("aria-expanded",o?"true":"false"); navState();
+});
+$("#pbtn").addEventListener("click",function(){
+  var m = $("#pmenu"); m.hidden = !m.hidden; this.setAttribute("aria-expanded",m.hidden?"false":"true");
+});
+$("#pgo").addEventListener("click",function(){ $("#pmenu").hidden = true; });
+window.addEventListener("scroll",navState,{passive:true});
+window.addEventListener("hashchange",route);
+
+/* touch swipe on hero */
+(function(){
+  var x0 = null; var h = $("#hero");
+  h.addEventListener("touchstart",function(e){ x0 = e.touches[0].clientX; },{passive:true});
+  h.addEventListener("touchend",function(e){
+    if(x0===null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if(Math.abs(dx)>50){ showSlide(heroI+(dx<0?1:-1)); startHero(); }
+  },{passive:true});
+})();
+
+buildHero(); buildHome(); renderChars(); renderTimeline(); buildChips();
+route(); startHero(); syncWl();
+</script>
+
+</body></html>
